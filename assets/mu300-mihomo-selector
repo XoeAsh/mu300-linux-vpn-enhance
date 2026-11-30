@@ -73,10 +73,10 @@ prepare_sing_box() (
                if $node != null and (.outbounds | index($node) != null)
                then .default = $node else . end
            else . end) |
-       .experimental = {clash_api: {
+       .experimental.clash_api = {
            external_controller: $address, secret: $secret,
            access_control_allow_origin: ["http://127.0.0.1"]
-       }}' "$run/config.json" > "$tmp/config" || exit 1
+       }' "$run/config.json" > "$tmp/config" || exit 1
     "$bin" check -c "$tmp/config" >/dev/null 2>&1 || {
         echo 'sing-box node controller config did not pass engine validation' >&2
         exit 1
