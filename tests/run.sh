@@ -100,6 +100,17 @@ def mu_in($list): . as $key | $list | index($key) != null;
     | .route = (.route // {})
     | if ($eps | length) > 0
       then .route.rules = [{"inbound": ($eps | map(.tag)), "action": "reject"}] + (.route.rules // []) else . end'
+SING_BOX_JSON_NAMES=
+valid_id() { case $1 in ''|*[!a-z0-9-]*) return 1 ;; esac; }
+singbox_json_rebuild() {
+    (
+        jq "$SING_BOX_JSON_REBUILD" "$PDIR/config.json" \
+        --arg names "$SING_BOX_JSON_NAMES"
+    ) > "$1"
+}
+gen_singbox_json() {
+    singbox_json_rebuild "$RUN/config.json" || exit 1
+}
 SRC
 awk -f "$ROOT/scripts/patch-sing-box-driver.awk" "$T/sb-driver" > "$T/sb-driver.patched"
 sh -n "$T/sb-driver.patched"
@@ -129,7 +140,28 @@ cat >> "$1/sb-rules.jq" <<'JQ'
   and ($profile | .endpoints = [{tag: "tun"}] | rebuild | .dns.rules[0].inbound == "tun")
   and ({outbounds: $profile.outbounds} | rebuild | .dns == null and .route.rules == null)
 JQ
-jq -ne -f "$1/sb-rules.jq" >/dev/null
+jq -ne --arg cache_profile "" -f "$1/sb-rules.jq" >/dev/null
+
+PDIR=$1/sb-profile
+RUN=$1/sb-run
+mkdir "$PDIR" "$RUN"
+ACTIVE=fixture
+printf '%s\n' '{"dns":{"servers":[{"type":"fakeip","tag":"remote"}]}}' > "$PDIR/config.json"
+gen_singbox_json
+jq -e '.experimental.cache_file == {
+    enabled: true, store_fakeip: true,
+    path: "/root/.mu300-linux-vpn-enhance/sing-box-fakeip-fixture.db"}' "$RUN/config.json" >/dev/null
+ACTIVE=other gen_singbox_json
+jq -e '.experimental.cache_file.path | endswith("/sing-box-fakeip-other.db")' "$RUN/config.json" >/dev/null
+ACTIVE='../other' gen_singbox_json
+jq -e '.experimental == null' "$RUN/config.json" >/dev/null
+SB_ASK=1 gen_singbox_json
+jq -e '.experimental == null' "$RUN/config.json" >/dev/null
+singbox_json_rebuild "$RUN/check.json"
+jq -e '.experimental == null' "$RUN/check.json" >/dev/null
+printf '%s\n' '{"dns":{"servers":[{"type":"https","tag":"remote"}]}}' > "$PDIR/config.json"
+gen_singbox_json
+jq -e '.experimental == null' "$RUN/config.json" >/dev/null
 SRC
 cat > "$T/vpn-rpc" <<'SRC'
 m_sub_add() {
