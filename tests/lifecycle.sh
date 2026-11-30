@@ -92,6 +92,7 @@ reject "$STATE/uninstall.sh"
 [ -r "$VIEW/vpn-overview-enhance.js" ]
 cp "$T/enhanced-menu" "$MENU"
 printf '[]\n' > "$STATE/selections.json"
+printf 'owned FakeIP cache\n' > "$STATE/sing-box-fakeip-fixture.db"
 printf 'owned runtime file\n' > "$VPN_RUN/sing-box-controlled.json"
 TEST_FAIL_RPC=1 reject "$STATE/uninstall.sh"
 [ -f "$STATE/uninstall-in-progress" ]

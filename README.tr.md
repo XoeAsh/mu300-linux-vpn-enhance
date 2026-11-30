@@ -6,12 +6,13 @@
 
 > Bu belge ChatGPT tarafından çevrilmiştir. Çeviri gözden geçirilmemiştir.
 
-MU300 VPN modülüne birden çok düğüm içeren yapılandırmalar için abonelik ve düğüm seçimi ekler. **0.2.2** sürümü, orijinal `mu300-vpn v2.0.4` sürümünü temel alır. [mu300-linux](https://github.com/dikeckaan/mu300-linux) · [mu300-linux-vpn](https://github.com/dikeckaan/mu300-linux-vpn)
+MU300 VPN modülüne birden çok düğüm içeren yapılandırmalar için abonelik ve düğüm seçimi ekler. **0.2.3** sürümü, orijinal `mu300-vpn v2.0.4` sürümünü temel alır. [mu300-linux](https://github.com/dikeckaan/mu300-linux) · [mu300-linux-vpn](https://github.com/dikeckaan/mu300-linux-vpn)
 
 ## Özellikler
 
 - **Çok düğümlü yapılandırma abonelikleri.** Birden çok düğüm içeren sing-box 1.14 JSON veya Mihomo YAML yapılandırmaları sunan abonelik bağlantılarını tanır. Orijinal abonelik yöneticisi, kayıtlı biçimi ve yenileme ayarlarını kullanarak abonelikleri yeniler.
 - **Yerel düğüm seçimi.** VPN Genel Bakış sayfasına, Mihomo `select` veya sing-box `selector` gruplarında düğüm değiştirmek için bir panel ekler. Seçimler profil ve proxy grubu bazında kaydedilir. Mihomo bir Unix soketi, sing-box ise belirteçle korunan bir geri döngü arayüzü kullanır.
+- **sing-box DNS uyumluluğu.** Tam JSON profillerindeki DNS ve yönlendirme kuralları, cihazın oluşturduğu TUN girişine uyarlanır. FakeIP eşlemeleri profil bazında kaydedilir ve VPN yeniden başlatıldığında kullanılabilir.
 - **Üç arayüz dili.** Basitleştirilmiş Çince, İngilizce ve Türkçe için LuCI dil ayarını izler. Diğer dil ayarlarında eklenen arayüz öğeleri İngilizce görüntülenir.
 
 ## Sürümler ve test ortamı
@@ -33,7 +34,7 @@ Bu adımlar Windows PowerShell içindir. Cihaza USB veya yerel ağ üzerinden ba
 
 ### 1. Arşivi indirin
 
-`mu300-linux-vpn-enhance-0.2.2.tar.gz` dosyasını Windows'taki **İndirilenler** klasörüne kaydedin. Arşivi cihazda açacağınız için sıkıştırılmış olarak bırakın. [v0.2.2'i indir](https://github.com/xoeash/mu300-linux-vpn-enhance/archive/refs/tags/v0.2.2.tar.gz) · [Sürüm sayfası](https://github.com/xoeash/mu300-linux-vpn-enhance/releases/tag/v0.2.2)
+`mu300-linux-vpn-enhance-0.2.3.tar.gz` dosyasını Windows'taki **İndirilenler** klasörüne kaydedin. Arşivi cihazda açacağınız için sıkıştırılmış olarak bırakın. [v0.2.3 sürümünü indir](https://github.com/xoeash/mu300-linux-vpn-enhance/archive/refs/tags/v0.2.3.tar.gz) · [Sürüm sayfası](https://github.com/xoeash/mu300-linux-vpn-enhance/releases/tag/v0.2.3)
 
 ### 2. Windows'tan yükleyin ve oturum açın
 
@@ -41,7 +42,7 @@ Bu adımlar Windows PowerShell içindir. Cihaza USB veya yerel ağ üzerinden ba
 
 ```powershell
 Set-Location "$env:USERPROFILE\Downloads"
-scp -O ".\mu300-linux-vpn-enhance-0.2.2.tar.gz" root@192.168.77.1:/tmp/
+scp -O ".\mu300-linux-vpn-enhance-0.2.3.tar.gz" root@192.168.77.1:/tmp/
 ssh root@192.168.77.1
 ```
 
@@ -52,13 +53,13 @@ ssh root@192.168.77.1
 Aşağıdaki bloğu SSH terminaline yapıştırın. Her komut, bir önceki başarılı olunca çalışır.
 
 ```sh
-tar -xzf /tmp/mu300-linux-vpn-enhance-0.2.2.tar.gz -C /tmp &&
-cd /tmp/mu300-linux-vpn-enhance-0.2.2 &&
+tar -xzf /tmp/mu300-linux-vpn-enhance-0.2.3.tar.gz -C /tmp &&
+cd /tmp/mu300-linux-vpn-enhance-0.2.3 &&
 sh install.sh &&
 sh audit.sh
 ```
 
-`Installed version: 0.2.2` mesajını görünce tarayıcıda LuCI VPN sayfasını yeniden açın. Düğüm denetleyicisi, VPN bir sonraki kez başladığında devreye girer. Kurulum betiği önce orijinal dosyaları kontrol eder ve uyumsuz bir sürüm bulursa sistem dosyalarını değiştirmeden çıkar.
+`Installed version: 0.2.3` mesajını görünce tarayıcıda LuCI VPN sayfasını yeniden açın. Düğüm denetleyicisi, VPN bir sonraki kez başladığında devreye girer. Kurulum betiği önce orijinal dosyaları kontrol eder ve uyumsuz bir sürüm bulursa sistem dosyalarını değiştirmeden çıkar.
 
 ## Kullanım
 
@@ -84,7 +85,7 @@ Eklentinin düğüm denetleyicisi etkinse LuCI'ye erişebileceğiniz yerel bir b
 sh /root/.mu300-linux-vpn-enhance/uninstall.sh
 ```
 
-Kaldırma işlemi kurulumda değiştirilen orijinal dosyaları geri yükler ve eklentinin arayüzünü, çeviri kataloglarını, düğüm tercihlerini, çalışma dosyalarını ve kurulum kayıtlarını siler. VPN yapılandırmaları ve abonelikler korunur. İçe aktarılan sing-box profilleri kullanılmaya devam edilebilir. Betik, kurulumdan sonra bir orijinal dosyada başka değişiklikler yapıldığını saptarsa dosyayı belirtir ve işlemi duraklatır. Kaldırma kesintiye uğrarsa aynı komutu yeniden çalıştırın.
+Kaldırma işlemi kurulumda değiştirilen orijinal dosyaları geri yükler ve eklentinin arayüzünü, çeviri kataloglarını, düğüm tercihlerini, FakeIP önbelleklerini, çalışma dosyalarını ve kurulum kayıtlarını siler. VPN yapılandırmaları ve abonelikler korunur. İçe aktarılan sing-box profilleri kullanılmaya devam edilebilir. Betik, kurulumdan sonra bir orijinal dosyada başka değişiklikler yapıldığını saptarsa dosyayı belirtir ve işlemi duraklatır. Kaldırma kesintiye uğrarsa aynı komutu yeniden çalıştırın.
 
 Yüklenen arşiv ve açılan klasör `/tmp` altında bulunur. Cihaz yeniden başlatıldığında bu dizin temizlenir.
 

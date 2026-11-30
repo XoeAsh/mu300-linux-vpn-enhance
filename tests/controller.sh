@@ -24,10 +24,14 @@ fi
 [ ! -e "$RUN/sing-box-controlled.json" ]
 
 printf '%s\n' '{"outbounds":[{"type":"selector","tag":"Choice","outbounds":["A","B"]}]}' > "$PROFILE/config.json"
-cp "$PROFILE/config.json" "$RUN/config.json"
+jq --arg path "$STATE/sing-box-fakeip-fixture.db" \
+    '.experimental.cache_file = {enabled: true, store_fakeip: true, path: $path}' \
+    "$PROFILE/config.json" > "$RUN/config.json"
 "$T/controller" get | jq -e '.reason == "" and .online == false' >/dev/null
 "$T/controller" prepare-sing-box "$RUN" fixture "$$" "$T/controller-bin/engine"
 jq -e '.experimental.clash_api |
     (.external_controller | startswith("127.0.0.1:")) and (.secret | length == 64)' \
+    "$RUN/sing-box-controlled.json" >/dev/null
+jq -e --slurpfile base "$RUN/config.json" '.experimental.cache_file == $base[0].experimental.cache_file' \
     "$RUN/sing-box-controlled.json" >/dev/null
 echo 'PASS: sing-box controller startup without od and explicit status for profiles without selectors.'

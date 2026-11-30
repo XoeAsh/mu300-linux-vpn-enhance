@@ -4,12 +4,13 @@
 
 **简体中文** · [English](README.en.md) · [Türkçe](README.tr.md)
 
-为 MU300 的 VPN 模组添加多节点配置订阅和节点选择功能。当前版本为 **0.2.2**，安装基线为原版 `mu300-vpn v2.0.4`。[mu300-linux](https://github.com/dikeckaan/mu300-linux) · [mu300-linux-vpn](https://github.com/dikeckaan/mu300-linux-vpn)
+为 MU300 的 VPN 模组添加多节点配置订阅和节点选择功能。当前版本为 **0.2.3**，安装基线为原版 `mu300-vpn v2.0.4`。[mu300-linux](https://github.com/dikeckaan/mu300-linux) · [mu300-linux-vpn](https://github.com/dikeckaan/mu300-linux-vpn)
 
 ## 功能
 
 - **多节点配置订阅：** 支持包含多节点的 sing-box 1.14 JSON、Mihomo YAML 的订阅链接识别。订阅刷新由原版管理，已记录的格式和刷新设置会沿用。
 - **本机节点选择：** 在 VPN 概览页面添加控制块，支持切换 Mihomo 的 `select` 组或 sing-box 的 `selector` 组，选择按配置和代理组保存。Mihomo 使用 Unix Socket，sing-box 使用带令牌的环回接口。
+- **sing-box DNS 兼容性。** 完整 JSON 配置的 DNS 和分流规则会自动匹配设备生成的 TUN 入口。FakeIP 映射按配置保存，重启 VPN 后仍可使用。
 - **三语界面：** 跟随 LuCI 的简体中文、英语和土耳其语设置，其他语言使用英文文案。
 
 ## 版本与验证环境
@@ -31,7 +32,7 @@ sing-box 的导入、连接和节点选择已在 F50 上验证。Mihomo 的 Unix
 
 ### 1. 下载到电脑
 
-下载 `mu300-linux-vpn-enhance-0.2.2.tar.gz`，保存到 Windows 的 **下载** 文件夹。保留压缩包，稍后在设备上解压。[下载 v0.2.2](https://github.com/xoeash/mu300-linux-vpn-enhance/archive/refs/tags/v0.2.2.tar.gz) · [发布页面](https://github.com/xoeash/mu300-linux-vpn-enhance/releases/tag/v0.2.2)
+下载 `mu300-linux-vpn-enhance-0.2.3.tar.gz`，保存到 Windows 的 **下载** 文件夹。保留压缩包，稍后在设备上解压。[下载 v0.2.3](https://github.com/xoeash/mu300-linux-vpn-enhance/archive/refs/tags/v0.2.3.tar.gz) · [发布页面](https://github.com/xoeash/mu300-linux-vpn-enhance/releases/tag/v0.2.3)
 
 ### 2. 从 Windows 上传，再登录设备
 
@@ -39,7 +40,7 @@ sing-box 的导入、连接和节点选择已在 F50 上验证。Mihomo 的 Unix
 
 ```powershell
 Set-Location "$env:USERPROFILE\Downloads"
-scp -O ".\mu300-linux-vpn-enhance-0.2.2.tar.gz" root@192.168.77.1:/tmp/
+scp -O ".\mu300-linux-vpn-enhance-0.2.3.tar.gz" root@192.168.77.1:/tmp/
 ssh root@192.168.77.1
 ```
 
@@ -50,13 +51,13 @@ ssh root@192.168.77.1
 在刚打开的 SSH 终端复制下面整段。每一步成功才会继续下一步。
 
 ```sh
-tar -xzf /tmp/mu300-linux-vpn-enhance-0.2.2.tar.gz -C /tmp &&
-cd /tmp/mu300-linux-vpn-enhance-0.2.2 &&
+tar -xzf /tmp/mu300-linux-vpn-enhance-0.2.3.tar.gz -C /tmp &&
+cd /tmp/mu300-linux-vpn-enhance-0.2.3 &&
 sh install.sh &&
 sh audit.sh
 ```
 
-看到 `Installed version: 0.2.2` 后，在浏览器重新打开 LuCI 的 VPN 页面。节点控制接口会在 VPN 下次启动时生效。安装器会先检查原版文件结构，遇到不兼容的版本会在修改系统文件前退出。
+看到 `Installed version: 0.2.3` 后，在浏览器重新打开 LuCI 的 VPN 页面。节点控制接口会在 VPN 下次启动时生效。安装器会先检查原版文件结构，遇到不兼容的版本会在修改系统文件前退出。
 
 ## 使用
 
@@ -82,7 +83,7 @@ sh audit.sh
 sh /root/.mu300-linux-vpn-enhance/uninstall.sh
 ```
 
-卸载会还原本次安装替换的原版文件，并清除增强包的界面、词库、节点偏好、运行文件和安装记录。原版 VPN 配置及订阅会保留，已导入的 sing-box 配置仍可使用。若脚本发现原版文件在安装后有其它修改，会指出文件并暂停卸载。若卸载中断，可以重新执行同一条命令。
+卸载会还原本次安装替换的原版文件，并清除增强包的界面、词库、节点偏好、FakeIP 缓存、运行文件和安装记录。原版 VPN 配置及订阅会保留，已导入的 sing-box 配置仍可使用。若脚本发现原版文件在安装后有其它修改，会指出文件并暂停卸载。若卸载中断，可以重新执行同一条命令。
 
 上传的压缩包和解压目录位于 `/tmp`，设备重启时会清空。
 
