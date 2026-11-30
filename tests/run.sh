@@ -91,10 +91,46 @@ grep -Fq '/usr/libexec/mu300-mihomo-selector restore' "$T/driver.patched" || fai
 ! awk -f "$ROOT/scripts/patch-mihomo-driver.awk" "$T/driver.patched" >/dev/null 2>&1 || fail 'driver double patch should fail'
 cat > "$T/sb-driver" <<'SRC'
 drv_start() { exec "$BIN" run -c "$RUN/config.json" --disable-color; }
+SING_BOX_JSON_REBUILD='
+def mu_in($list): . as $key | $list | index($key) != null;
+  (.endpoints // []) as $eps
+| ["dns", "route", "outbounds"] as $keep
+| with_entries(select(.key | mu_in($keep)))
+| .inbounds = [{"type": "tun", "tag": "tun-in"}]
+    | .route = (.route // {})
+    | if ($eps | length) > 0
+      then .route.rules = [{"inbound": ($eps | map(.tag)), "action": "reject"}] + (.route.rules // []) else . end'
 SRC
 awk -f "$ROOT/scripts/patch-sing-box-driver.awk" "$T/sb-driver" > "$T/sb-driver.patched"
 sh -n "$T/sb-driver.patched"
 grep -Fq 'prepare-sing-box' "$T/sb-driver.patched" || fail 'sing-box controller startup'
+! awk -f "$ROOT/scripts/patch-sing-box-driver.awk" "$T/sb-driver.patched" >/dev/null 2>&1 || fail 'sing-box double patch should fail'
+sh -s "$T" <<'SRC' || fail 'sing-box TUN rules'
+set -eu
+. "$1/sb-driver.patched"
+printf 'def rebuild: %s;\n' "$SING_BOX_JSON_REBUILD" > "$1/sb-rules.jq"
+cat >> "$1/sb-rules.jq" <<'JQ'
+{outbounds: [{type: "direct", tag: "direct"}],
+ dns: {rules: [{inbound: "tun", server: "remote"}, {server: "local"}]},
+ route: {rules: [{type: "logical", mode: "and", rules: [
+   {inbound: ["tun", "wireguard"]}, {port: 53}], action: "hijack-dns"}]}} as $profile
+| ($profile + {inbounds: [{type: "tun", tag: "tun"}, {type: "mixed", tag: "mixed"}],
+                endpoints: [{tag: "wireguard"}]} | rebuild) as $generated
+| $generated.inbounds == [{type: "tun", tag: "tun-in"}]
+  and $generated.dns.rules == [{inbound: "tun-in", server: "remote"}, {server: "local"}]
+  and $generated.route.rules[0] == {inbound: ["wireguard"], action: "reject"}
+  and $generated.route.rules[1].rules == [{inbound: ["tun-in", "wireguard"]}, {port: 53}]
+  and ($profile | rebuild | .dns.rules[0].inbound == "tun-in")
+  and ($profile | .inbounds = [{type: "tun", tag: "custom"}] | .dns.rules[0].inbound = "custom"
+       | rebuild | .dns.rules[0].inbound == "tun-in")
+  and ($profile | .inbounds = [{type: "mixed", tag: "tun"}] | rebuild | .dns.rules[0].inbound == "tun")
+  and ($profile | .inbounds = [{type: "tun", tag: "tun"}, {type: "tun", tag: "another"}]
+       | rebuild | .dns.rules[0].inbound == "tun")
+  and ($profile | .endpoints = [{tag: "tun"}] | rebuild | .dns.rules[0].inbound == "tun")
+  and ({outbounds: $profile.outbounds} | rebuild | .dns == null and .route.rules == null)
+JQ
+jq -ne -f "$1/sb-rules.jq" >/dev/null
+SRC
 cat > "$T/vpn-rpc" <<'SRC'
 m_sub_add() {
     allowed "${type:-auto}" '(auto|links|mihomo|dae)' || return 1
