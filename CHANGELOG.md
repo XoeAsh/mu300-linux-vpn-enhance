@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.3
+
+- Match DNS and routing rules in full sing-box JSON profiles to the TUN inbound created by the device.
+- Persist FakeIP mappings per profile across VPN restarts, including profiles without a manual selector.
+
 ## 0.2.2
 
 - Clear stale DNS redirection when the VPN is turned off, including when the stock cleanup skips work while the engine or tunnel interface is still stopping.
