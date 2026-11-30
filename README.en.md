@@ -6,12 +6,13 @@
 
 > Translated by ChatGPT. This translation has not been proofread.
 
-Adds subscriptions for multi-node configurations and node selection to the MU300 VPN module. Version **0.2.2** targets stock `mu300-vpn v2.0.4`. [mu300-linux](https://github.com/dikeckaan/mu300-linux) · [mu300-linux-vpn](https://github.com/dikeckaan/mu300-linux-vpn)
+Adds subscriptions for multi-node configurations and node selection to the MU300 VPN module. Version **0.2.3** targets stock `mu300-vpn v2.0.4`. [mu300-linux](https://github.com/dikeckaan/mu300-linux) · [mu300-linux-vpn](https://github.com/dikeckaan/mu300-linux-vpn)
 
 ## Features
 
 - **Multi-node configuration subscriptions.** Detects subscription links that return multi-node configurations in sing-box 1.14 JSON or Mihomo YAML. The stock subscription manager handles refreshes using the saved format and refresh settings.
 - **Local node selection.** Adds a panel to the VPN Overview for switching nodes in Mihomo `select` groups or sing-box `selector` groups. Selections are saved per profile and proxy group. Mihomo uses a Unix socket, and sing-box uses a token-authenticated loopback interface.
+- **sing-box DNS compatibility.** DNS and routing rules in full JSON profiles follow the TUN inbound generated on the device. FakeIP mappings are saved per profile so they remain usable after the VPN restarts.
 - **Three interface languages.** Follows the LuCI language settings for Simplified Chinese, English, and Turkish. The added controls use English for other language settings.
 
 ## Versions and test environment
@@ -33,7 +34,7 @@ These steps use Windows PowerShell. Connect to the device via USB or your local 
 
 ### 1. Download the archive
 
-Save `mu300-linux-vpn-enhance-0.2.2.tar.gz` in your Windows **Downloads** folder. Leave it compressed so you can extract it on the device. [Download v0.2.2](https://github.com/xoeash/mu300-linux-vpn-enhance/archive/refs/tags/v0.2.2.tar.gz) · [Release page](https://github.com/xoeash/mu300-linux-vpn-enhance/releases/tag/v0.2.2)
+Save `mu300-linux-vpn-enhance-0.2.3.tar.gz` in your Windows **Downloads** folder. Leave it compressed so you can extract it on the device. [Download v0.2.3](https://github.com/xoeash/mu300-linux-vpn-enhance/archive/refs/tags/v0.2.3.tar.gz) · [Release page](https://github.com/xoeash/mu300-linux-vpn-enhance/releases/tag/v0.2.3)
 
 ### 2. Upload from Windows and log in
 
@@ -41,7 +42,7 @@ Open **PowerShell** and run the commands one at a time. Wait for `scp` to finish
 
 ```powershell
 Set-Location "$env:USERPROFILE\Downloads"
-scp -O ".\mu300-linux-vpn-enhance-0.2.2.tar.gz" root@192.168.77.1:/tmp/
+scp -O ".\mu300-linux-vpn-enhance-0.2.3.tar.gz" root@192.168.77.1:/tmp/
 ssh root@192.168.77.1
 ```
 
@@ -52,13 +53,13 @@ Enter the device's root password if prompted. The terminal hides the characters 
 Paste the following block into the SSH terminal. Each command runs after the previous one succeeds.
 
 ```sh
-tar -xzf /tmp/mu300-linux-vpn-enhance-0.2.2.tar.gz -C /tmp &&
-cd /tmp/mu300-linux-vpn-enhance-0.2.2 &&
+tar -xzf /tmp/mu300-linux-vpn-enhance-0.2.3.tar.gz -C /tmp &&
+cd /tmp/mu300-linux-vpn-enhance-0.2.3 &&
 sh install.sh &&
 sh audit.sh
 ```
 
-Once you see `Installed version: 0.2.2`, reopen the LuCI VPN page in your browser. The node controller takes effect the next time the VPN starts. The installer checks the stock files first and exits before editing system files if it finds an incompatible version.
+Once you see `Installed version: 0.2.3`, reopen the LuCI VPN page in your browser. The node controller takes effect the next time the VPN starts. The installer checks the stock files first and exits before editing system files if it finds an incompatible version.
 
 ## Usage
 
@@ -84,7 +85,7 @@ If the enhanced node controller is active, connect locally so you can reach LuCI
 sh /root/.mu300-linux-vpn-enhance/uninstall.sh
 ```
 
-Uninstalling restores the stock files replaced during installation and removes the enhancement's interface, translation catalogs, node preferences, runtime files, and installation records. VPN configurations and subscriptions are retained, and imported sing-box profiles remain usable. If the script detects other changes to a stock file after installation, it identifies the file and pauses. If uninstallation is interrupted, run the same command again.
+Uninstalling restores the stock files replaced during installation and removes the enhancement's interface, translation catalogs, node preferences, FakeIP caches, runtime files, and installation records. VPN configurations and subscriptions are retained, and imported sing-box profiles remain usable. If the script detects other changes to a stock file after installation, it identifies the file and pauses. If uninstallation is interrupted, run the same command again.
 
 The uploaded archive and extracted directory are stored in `/tmp`, which is cleared when the device reboots.
 
