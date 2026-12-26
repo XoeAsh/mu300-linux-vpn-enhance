@@ -99,3 +99,9 @@ English is the source language for the LuCI controls. The Simplified Chinese and
 po2lmo i18n/zh-cn.po i18n/mu300-vpn-enhance.zh-cn.lmo
 po2lmo i18n/tr.po i18n/mu300-vpn-enhance.tr.lmo
 ```
+
+## License
+
+Copyright (C) 2026 XoeAsh
+
+Released under the [GNU AGPL-3.0](LICENSE). You may use, modify and redistribute it, provided you keep the copyright notice and make the complete source available under the same license. The stock module it enhances, [mu300-linux-vpn](https://github.com/dikeckaan/mu300-linux-vpn), is released by its author under the MIT license and is not affected.

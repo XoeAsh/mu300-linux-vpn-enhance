@@ -97,3 +97,9 @@ sh /root/.mu300-linux-vpn-enhance/uninstall.sh
 po2lmo i18n/zh-cn.po i18n/mu300-vpn-enhance.zh-cn.lmo
 po2lmo i18n/tr.po i18n/mu300-vpn-enhance.tr.lmo
 ```
+
+## 许可
+
+Copyright (C) 2026 XoeAsh
+
+本项目以 [GNU AGPL-3.0](LICENSE) 发布。你可以使用、修改和再发布，但须保留版权声明，并以同一协议提供完整源码。所增强的原版模块 [mu300-linux-vpn](https://github.com/dikeckaan/mu300-linux-vpn) 由其作者以 MIT 许可发布，不受本协议影响。

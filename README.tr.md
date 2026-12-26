@@ -99,3 +99,9 @@ LuCI arayüz öğelerinin kaynak dili İngilizcedir. Basitleştirilmiş Çince v
 po2lmo i18n/zh-cn.po i18n/mu300-vpn-enhance.zh-cn.lmo
 po2lmo i18n/tr.po i18n/mu300-vpn-enhance.tr.lmo
 ```
+
+## Lisans
+
+Copyright (C) 2026 XoeAsh
+
+Bu proje [GNU AGPL-3.0](LICENSE) ile yayımlanır. Telif hakkı bildirimini korumak ve kaynak kodun tamamını aynı lisansla sunmak koşuluyla kullanabilir, değiştirebilir ve yeniden dağıtabilirsiniz. Geliştirilen özgün modül [mu300-linux-vpn](https://github.com/dikeckaan/mu300-linux-vpn), yazarı tarafından MIT lisansıyla yayımlanır ve bundan etkilenmez.
